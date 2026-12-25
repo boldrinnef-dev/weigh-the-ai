@@ -31,6 +31,6 @@ If the number of graves changes, update the rows in `layout` so that they add up
 - [Anthropic model retirement dates](https://platform.claude.com/docs/en/about-claude/model-deprecations)
 - [OpenAI shutdown dates](https://aiadoption.org/record/ai-model-retirements/)
 
-Checked 24 to 25 December 2026. Launch dates still need checking against each company's own announcements.
+Checked 24 to 25 December 2026.
 
 Fan-made. Not affiliated with OpenAI or Anthropic. The epitaphs are jokes.
