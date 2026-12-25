@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weigh the AI</title>
+<meta name="claude:search" content="A playful 3D site about AI models. A brass balance scale weighs an OpenAI model against an Anthropic model by test score or price while two robots react below. Scrolling flies through an iron gate to a wide view of a moonlit AI graveyard. Visitors pick a gravestone to fly down to its dates and joke epitaph, leave a flower, and move on to the next, including open graves counting down to coming shutdowns. Also: AI model comparison, model release history, retired chatbots.">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f0e2;--soft:#c5d3ce;--deep:#0b2227}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#0c2c35,#28494b 45%,#9a4f30 62%,#0d1f1d 63%) fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 clamp(34px,6vw,56px)/1.05 "Zilla Slab",Rockwell,Georgia,serif;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit;text-underline-offset:3px}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:44px;border:0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<style>
+#top{position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px 14px}
+#top::after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(#0b1f1c00,#0b1f1cd9 55%);z-index:-1}#top{z-index:0}
+.seg{display:inline-flex;background:var(--deep);border-radius:99px;padding:4px;margin-top:14px}
+.seg button{background:none;border-radius:99px;padding:0 18px;color:var(--soft)}
+.seg [aria-pressed=true]{background:var(--ink);color:#10282c}
+#say{margin-top:auto;font:700 clamp(20px,3vw,28px)/1.2 "Zilla Slab",Rockwell,serif;max-width:24em;min-height:2.4em;display:grid;place-items:center}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,560px);margin-top:8px}
+.pk{border-radius:10px;padding:8px 4px 4px;color:#14282a;background:#d5dfdc}.pk+.pk{background:#e0966f;color:#2b140a}
+.pk>span{font-size:14px}.pk div{display:flex;align-items:center}
+.pk b{flex:1;font:700 clamp(16px,4.4vw,20px)/1.1 "Zilla Slab",Rockwell,serif}
+.pk button{width:44px;background:none;font-size:22px;flex:none}
+.note{font-size:13px;line-height:1.4;color:var(--soft);max-width:44em;margin-top:10px;min-height:2.8em}
+</style>
+<header id="top"><h1>Which AI weighs more?</h1>
+<div class="seg" role="group" aria-label="Weigh by"><button id="m-s" aria-pressed="true">By test score</button><button id="m-p" aria-pressed="false">By price</button></div>
+<p id="say" aria-live="polite" aria-atomic="true"></p>
+<div class="picks"><div class="pk"><span>OpenAI</span><div><button id="a-" aria-label="Previous OpenAI model">‹</button><b id="na"></b><button id="a+" aria-label="Next OpenAI model">›</button></div></div>
+<div class="pk"><span>Anthropic</span><div><button id="b-" aria-label="Previous Anthropic model">‹</button><b id="nb"></b><button id="b+" aria-label="Next Anthropic model">›</button></div></div></div>
+<p class="note" id="src"></p></header>
+<style>
+#yard{position:relative;height:260vh;height:260svh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#hd{position:absolute;inset:0 0 auto;padding:22px 16px 0;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}
+#hd h2{font-size:clamp(30px,5vw,46px)}#hd p{margin-top:4px;color:var(--soft)}
+#tags,#bar,#all{visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s}
+#tags button{position:absolute;left:0;top:0;min-height:36px;min-width:44px;width:max-content;padding:4px 6px;border-radius:7px;font-size:13px;line-height:1.1;color:#14282a;background:#d5dfdc}
+#tags button::after{content:"";position:absolute;inset:-46px -4px -4px}
+#tags .k1{background:#e79a72;color:#2b140a}#tags .o{background:#2a1a10;color:#ffe9c9}
+@media(min-width:800px){#tags button{font-size:15px;padding:6px 12px}}
+@media(hover:hover){#tags button:hover{background:#fff;color:#10282c;z-index:2}}
+.home #hd,.home #tags,.visit #bar,.visit #all{opacity:1;visibility:visible}
+#all{position:absolute;top:18px;left:50%;translate:-50%;background:var(--deep);border-radius:99px;padding:0 20px}
+#bar{position:absolute;inset:auto 0 22px;display:flex;gap:10px;justify-content:center}
+#bar button{border-radius:99px;min-height:52px;background:var(--deep)}#prev,#next{width:52px;font-size:26px;padding:0 0 4px}
+#bar #fw{background:var(--ink);color:#10282c;padding:0 24px}
+footer{position:relative;background:#0a1816;padding:28px max(20px,5vw) 40px;font-size:14px;color:var(--soft)}footer p{max-width:70em}footer p+p{margin-top:8px}
+#list.show{position:static;width:auto;height:auto;clip-path:none;padding:20px}
+</style>
+<main id="yard"><div id="stage">
+<div id="hd"><h2>Pick a grave</h2><p id="avg"></p></div>
+<div id="tags"></div>
+<button id="all">See all graves</button>
+<div id="bar"><button id="prev" aria-label="Previous grave">‹</button><button id="fw">Leave a flower</button><button id="next" aria-label="Next grave">›</button></div>
+<p id="who" class="sr" aria-live="polite"></p></div>
+<ul id="list" class="sr"></ul></main>
+<footer><p>An end date is the day the maker switched the model off for developers. Some left the chat apps earlier or later.</p>
+<p>Sources: <a href="https://www.benchleader.com/benchmarks/aa_intelligence_index_v5">Artificial Analysis Intelligence Index v5.1 scores and prices</a>, <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Anthropic retirement dates</a>, <a href="https://aiadoption.org/record/ai-model-retirements/">OpenAI shutdown dates</a>. Checked 24 to 25 December 2026. Fan-made, not affiliated with either company. The epitaphs are jokes.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="app.js"></script></body></html>
