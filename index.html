@@ -13,28 +13,37 @@ button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{font-variant-numeric:lining-nums}
+/* glass: a tint, a bright rim that catches the light top left and bottom right, and a soft sheen */
+.gls{--t:232 242 242;--a:.23;--f:saturate(1.15) brightness(1.05);position:relative;color:#fff;border-radius:22px;background:linear-gradient(160deg,rgb(var(--t)/calc(var(--a) + .16)),rgb(var(--t)/var(--a)) 45%,rgb(var(--t)/calc(var(--a) + .07)));box-shadow:inset 0 0 14px rgb(var(--t)/.22),inset 0 -5px 10px -5px rgb(var(--t)/.5),0 8px 20px #0006;text-shadow:0 1px 2px #0009;-webkit-backdrop-filter:blur(5px) var(--f);backdrop-filter:blur(5px) var(--f)}
+.gls::before,.gls::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.gls::before,#tags button::before{padding:1.4px;background:linear-gradient(145deg,#ffffffe6,#ffffff40 28%,#ffffff14 50%,#ffffff40 74%,#ffffffbf);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gls::after{inset:2px 5px auto;height:46%;border-radius:20px 20px 50% 50%/18px 18px 12px 12px;background:linear-gradient(#ffffff4d,#ffffff05)}
+.gls.or{--t:255 122 52;--a:.42;--f:saturate(1.6) brightness(1.1)}
+.gls.sm{--t:12 36 42;--a:.42;--f:saturate(1.4) brightness(.72)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <style>
-#top{position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px 14px}
-#top::after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(#0b1f1c00,#0b1f1cd9 55%);z-index:-1}#top{z-index:0}
-.seg{display:inline-flex;background:var(--deep);border-radius:99px;padding:4px;margin-top:14px}
-.seg button{background:none;border-radius:99px;padding:0 18px;color:var(--soft)}
-.seg [aria-pressed=true]{background:var(--ink);color:#10282c}
+#top{position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 16px 14px}
+#top h1{font-size:clamp(26px,8.2vw,56px);white-space:nowrap}
+#top::after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(#0b1f1c00,#0b1f1c8c 50%,#0b1f1ccc);z-index:-1}#top{z-index:0}
+.seg{display:inline-flex;border-radius:99px!important;padding:4px;margin-top:10px}
+.seg button{position:relative;z-index:1;background:none;border-radius:99px;padding:0 18px;color:#fff}
+.seg [aria-pressed=true]{background:#fffffff0;color:#10282c;text-shadow:none;box-shadow:0 2px 8px #0004}
 #say{margin-top:auto;font:700 clamp(20px,3vw,28px)/1.2 "Zilla Slab",Rockwell,serif;max-width:24em;min-height:2.4em;display:grid;place-items:center}
 .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,560px);margin-top:8px}
-.pk{border-radius:10px;padding:8px 4px 4px;color:#14282a;background:#d5dfdc}.pk+.pk{background:#e0966f;color:#2b140a}
-.pk>span{font-size:14px}.pk div{display:flex;align-items:center}
-.pk b{flex:1;font:700 clamp(16px,4.4vw,20px)/1.1 "Zilla Slab",Rockwell,serif}
-.pk button{width:44px;background:none;font-size:22px;flex:none}
-.note{font-size:13px;line-height:1.4;color:var(--soft);max-width:44em;margin-top:10px;min-height:2.8em}
+.pk{padding:10px 0 12px}.pk>span{font-size:13px;font-weight:600;color:#fffffff0}
+.pk div{display:flex;justify-content:center}.pk b{font:700 17px/1.15 "Zilla Slab",Rockwell,serif;white-space:nowrap}
+.pk button{position:absolute;z-index:1;top:0;bottom:0;width:42px;background:none;font-size:26px;text-shadow:inherit}.pk button:first-child{left:0}.pk button:last-child{right:0}
+@media(min-width:800px){.pk b{font-size:20px}}
+.note{text-shadow:0 1px 3px #0b1f1c;font-size:13px;line-height:1.4;color:var(--soft);max-width:44em;margin-top:10px;min-height:2.8em}
 </style>
 <header id="top"><h1>Which AI weighs more?</h1>
-<div class="seg" role="group" aria-label="Weigh by"><button id="m-s" aria-pressed="true">By test score</button><button id="m-p" aria-pressed="false">By price</button></div>
+<div class="seg gls sm" role="group" aria-label="Weigh by"><button id="m-s" aria-pressed="true">By test score</button><button id="m-p" aria-pressed="false">By price</button></div>
 <p id="say" aria-live="polite" aria-atomic="true"></p>
-<div class="picks"><div class="pk"><span>OpenAI</span><div><button id="a-" aria-label="Previous OpenAI model">‹</button><b id="na"></b><button id="a+" aria-label="Next OpenAI model">›</button></div></div>
-<div class="pk"><span>Anthropic</span><div><button id="b-" aria-label="Previous Anthropic model">‹</button><b id="nb"></b><button id="b+" aria-label="Next Anthropic model">›</button></div></div></div>
+<div class="picks"><div class="pk gls"><span>OpenAI</span><div><button id="a-" aria-label="Previous OpenAI model">‹</button><b id="na"></b><button id="a+" aria-label="Next OpenAI model">›</button></div></div>
+<div class="pk gls or"><span>Anthropic</span><div><button id="b-" aria-label="Previous Anthropic model">‹</button><b id="nb"></b><button id="b+" aria-label="Next Anthropic model">›</button></div></div></div>
 <p class="note" id="src"></p></header>
 <style>
 #yard{position:relative;height:260vh;height:260svh}
@@ -42,24 +51,25 @@ button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 #hd{position:absolute;inset:0 0 auto;padding:22px 16px 0;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}
 #hd h2{font-size:clamp(30px,5vw,46px)}#hd p{margin-top:4px;color:var(--soft)}
 #tags,#bar,#all{visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s}
-#tags button{position:absolute;left:0;top:0;min-height:36px;min-width:44px;width:max-content;padding:4px 6px;border-radius:7px;font-size:13px;line-height:1.1;color:#14282a;background:#d5dfdc}
+#tags button{--t:226 242 240;--a:.26;position:absolute;left:0;top:0;min-height:30px;min-width:40px;width:max-content;padding:4px 8px;border-radius:11px;font-size:13.5px;line-height:1.05;color:#fff;text-shadow:0 1px 2px #000c,0 0 5px #0008;background:linear-gradient(170deg,rgb(var(--t)/calc(var(--a) + .24)),rgb(var(--t)/var(--a)) 48%,rgb(var(--t)/calc(var(--a) + .1)));box-shadow:inset 0 0 8px rgb(var(--t)/.3),0 3px 8px #0007}
+#tags button::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 #tags button::after{content:"";position:absolute;inset:-46px -4px -4px}
-#tags .k1{background:#e79a72;color:#2b140a}#tags .o{background:#2a1a10;color:#ffe9c9}
+#tags .k1{--t:255 118 48;--a:.52}#tags .o{--t:255 190 60;--a:.36}
 @media(min-width:800px){#tags button{font-size:15px;padding:6px 12px}}
-@media(hover:hover){#tags button:hover{background:#fff;color:#10282c;z-index:2}}
+@media(hover:hover){#tags button:hover{--a:.75;z-index:2}}
 .home #hd,.home #tags,.visit #bar,.visit #all{opacity:1;visibility:visible}
-#all{position:absolute;top:18px;left:50%;translate:-50%;background:var(--deep);border-radius:99px;padding:0 20px}
+#all{position:absolute;top:18px;left:50%;translate:-50%;border-radius:99px;padding:0 20px}
 #bar{position:absolute;inset:auto 0 22px;display:flex;gap:10px;justify-content:center}
-#bar button{border-radius:99px;min-height:52px;background:var(--deep)}#prev,#next{width:52px;font-size:26px;padding:0 0 4px}
-#bar #fw{background:var(--ink);color:#10282c;padding:0 24px}
+#bar button{border-radius:99px;min-height:52px}#prev,#next{width:52px;font-size:26px;padding:0 0 4px}
+#bar #fw{padding:0 24px}
 footer{position:relative;background:#0a1816;padding:28px max(20px,5vw) 40px;font-size:14px;color:var(--soft)}footer p{max-width:70em}footer p+p{margin-top:8px}
 #list.show{position:static;width:auto;height:auto;clip-path:none;padding:20px}
 </style>
 <main id="yard"><div id="stage">
 <div id="hd"><h2>Pick a grave</h2><p id="avg"></p></div>
 <div id="tags"></div>
-<button id="all">See all graves</button>
-<div id="bar"><button id="prev" aria-label="Previous grave">‹</button><button id="fw">Leave a flower</button><button id="next" aria-label="Next grave">›</button></div>
+<button class="gls sm" id="all">See all graves</button>
+<div id="bar"><button class="gls sm" id="prev" aria-label="Previous grave">‹</button><button class="gls sm" id="fw">Leave a flower</button><button class="gls sm" id="next" aria-label="Next grave">›</button></div>
 <p id="who" class="sr" aria-live="polite"></p></div>
 <ul id="list" class="sr"></ul></main>
 <footer><p>An end date is the day the maker switched the model off for developers. Some left the chat apps earlier or later.</p>

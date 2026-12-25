@@ -144,8 +144,8 @@ let laid0=0;const relay=()=>lay();let W=0,H=0,pr=Math.min(devicePixelRatio||1,1.
 const v=(x,y,z)=>new T.Vector3(x,y,z),tr=2;
 let fov=45,ovr=0;const eye=v(0,0,0),look=v(0,0,0),isTall=()=>C.aspect<.8;
 let laid=null;const lay=()=>{const t=isTall();if(laid===t)return;laid=t;layout(t).forEach(([x,z],i)=>yard[i].g.position.set(x,0,z))};
-const wide=()=>{const t=isTall(),rows=t?5:4,w=t?3.2:7,cz=Z0-(rows-1)*GAP/2,f=t?24:28,k=Math.tan(f*Math.PI/360),a=(t?51:43)*Math.PI/180,dep=(rows-1)*GAP/2,h=dep*Math.sin(a)+(t?1.9:2.1);
-const d=Math.max(w/(k*C.aspect)+dep*Math.cos(a)*.75,h/(k*(t?.8:.8)));const off=t?1.25:1.1;return{e:v(0,Math.sin(a)*d,cz-off+Math.cos(a)*d),l:v(0,.4,cz-off),f,o:1}};
+const wide=()=>{const t=isTall(),rows=t?5:4,w=t?2.95:7,cz=Z0-(rows-1)*GAP/2,f=t?24:28,k=Math.tan(f*Math.PI/360),a=(t?51:43)*Math.PI/180,dep=(rows-1)*GAP/2,h=dep*Math.sin(a)+(t?1.9:2.1);
+const d=Math.max(w/(k*C.aspect)+dep*Math.cos(a)*.75,h/(k*(t?.885:.8)));const off=t?.3:1.1;return{e:v(0,Math.sin(a)*d,cz-off+Math.cos(a)*d),l:v(0,.4,cz-off),f,o:1}};
 const spot=i=>{const y=yard[i],t=isTall(),p=y.g.position,f=t?58:45,k=Math.tan(f*Math.PI/360),d=t?cl(.83/(k*C.aspect),2.7,3.25):3.1;return{e:v(p.x+(t?0:.3),y.open?1.9:1.15,p.z+d+(y.open?.15:0)),l:v(p.x+(t?.02:.22),y.open?.66:t?.62:.76,p.z),f,o:0}};
 const road=s=>{const tall=isTall(),D=tall?Math.max(9.6,4.68/C.aspect):10.2,wd=wide(),K=[[0,v(0,2.5,D),v(0,1.72,0),45],[.27,v(0,6.4,4.4),v(0,2.6,-7),45],[.5,v(0,3.6,-4),v(0,2,-12),45],[.7,v(0,1.7,-10.2),v(0,1.2,-18),45],[1,wd.e,wd.l,wd.f]],t=cl(s/tr);let i=0;while(i<3&&t>K[i+1][0])i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(4,i+2)],u=(t-b[0])/(c[0]-b[0]);
 if(i===3){const q=sm(u),e=b[1].clone().lerp(c[1],q);e.z-=Math.sin(q*Math.PI)*1.5;return{e,l:b[2].clone().lerp(c[2],q),f:lerp(45,wd.f,q),o:q}}
@@ -184,5 +184,12 @@ mist.forEach((m,i)=>{m.position.x=Math.sin(t*.09+m.p)*3.2;m.material.opacity=(1-
 for(let i=puff.length-1;i>=0;i--){const m=puff[i];m.life-=dt*1.5;m.position.addScaledVector(m.v,dt);m.v.multiplyScalar(1-dt*3);m.scale.setScalar(.16+(1-m.life)*.45);m.material.opacity=Math.max(0,m.life)*.32;if(m.life<=0){S.remove(m);m.material.dispose();puff.splice(i,1)}}
 shake*=Math.exp(-dt*9);C.position.copy(eye);if(!still){C.position.x+=Math.sin(t*61)*shake+(sc<1?mo.x*.5*(1-sc):mo.x*.12*(1+ovr*9))+Math.sin(t*.4)*.03;C.position.y+=Math.cos(t*53)*shake+Math.sin(t*.55)*.02-(sc<1?mo.y*.2*(1-sc):0)}C.lookAt(look);R.render(S,C)};
 R.domElement.dataset.on=1;requestAnimationFrame(frame)};
+// light bending at the glass edge; only Chromium can bend what is behind an element, others keep the plain frosted glass
+const bend=()=>{if(!/Chrome\//.test(navigator.userAgent))return;const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('width',0);sv.setAttribute('height',0);sv.setAttribute('aria-hidden','true');sv.style.position='absolute';document.body.append(sv);
+document.querySelectorAll('.gls').forEach((el,i)=>{const mk=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||el.dataset.s===w+'x'+h)return;el.dataset.s=w+'x'+h;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h),r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2),e=Math.min(15,h/2.6);
+for(let b=0;b<h;b++)for(let a=0;a<w;a++){const qx=Math.abs(a+.5-w/2)-(w/2-r),qy=Math.abs(b+.5-h/2)-(h/2-r),ox=Math.max(qx,0),oy=Math.max(qy,0),l=Math.hypot(ox,oy),depth=r-l-Math.min(Math.max(qx,qy),0);let nx=0,ny=0;if(l>0){nx=ox/l;ny=oy/l}else if(qx>qy)nx=1;else ny=1;const k=depth<e?Math.pow(1-Math.max(0,depth)/e,2.2):0,j=(b*w+a)*4;d.data[j]=128-Math.sign(a-w/2)*nx*k*127;d.data[j+1]=128-Math.sign(b-h/2)*ny*k*127;d.data[j+2]=128;d.data[j+3]=255}
+x.putImageData(d,0,0);const id='gl'+i;document.getElementById(id)?.remove();const f=document.createElementNS(NS,'filter');f.id=id;for(const[k,v]of Object.entries({x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'}))f.setAttribute(k,v);
+f.innerHTML=`<feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feDisplacementMap in="b" in2="m" scale="52" xChannelSelector="R" yChannelSelector="G"/>`;sv.append(f);el.style.backdropFilter=`url(#${id}) var(--f)`};mk();new ResizeObserver(mk).observe(el)})};
+try{bend()}catch{}
 try{scene3d()}catch(e){console.error(e);$('gl').remove();$('yard').style.height='auto';$('list').className='show'}
 }
